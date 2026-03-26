@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin:0; width:100%; min-height:100%; overflow:hidden; font-family:'Poppins',sans-serif;
+      background:radial-gradient(circle at top,#ffe2f0 0%,#ffc4e1 28%,#ff95c7 62%,#ff5da8 100%); }
+    body { display:flex; align-items:center; justify-content:center; color:#7a1248; }
+    .bg-hearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+    .heart { position:absolute; bottom:-40px; color:rgba(255,255,255,.78); animation:floatUp linear infinite; text-shadow:0 0 18px rgba(255,255,255,.55); user-select:none; }
+    @keyframes floatUp { 0%{transform:translateY(0) scale(.7) rotate(0);opacity:0} 15%{opacity:1} 100%{transform:translateY(-115vh) scale(1.15) rotate(12deg);opacity:0} }
+    .app { position:relative; width:min(390px,92vw); height:min(700px,94vh); border-radius:34px; overflow:hidden;
+      background:linear-gradient(180deg,rgba(255,255,255,.50),rgba(255,255,255,.28));
+      border:1px solid rgba(255,255,255,.62); backdrop-filter:blur(12px); box-shadow:0 24px 80px rgba(170,30,100,.28); }
+    .glow { position:absolute; width:260px; height:260px; border-radius:50%; filter:blur(40px); opacity:.45; pointer-events:none; }
+    .glow.one { top:-80px; left:-60px; background:#fff0f7; } .glow.two { right:-90px; bottom:120px; background:#ffb0d5; }
+    .header { position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; padding:18px 18px 14px;
+      border-bottom:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.18); }
+    .header-title { font-weight:700; color:#a11560; font-size:16px; } .header-subtitle { color:rgba(122,18,72,.7); font-size:12px; margin-top:2px; }
+    .badge { background:rgba(255,255,255,.6); color:#c22d7a; padding:7px 11px; border-radius:999px; font-size:11px; font-weight:700; box-shadow:0 8px 18px rgba(194,45,122,.12); }
+    .content { position:relative; height:calc(100% - 61px); overflow:hidden; padding:22px 18px 90px; }
+    .title { margin:8px 0 6px; text-align:center; font-family:'Dancing Script',cursive; color:#b31269; font-size:42px; line-height:1.02; text-shadow:0 2px 20px rgba(255,255,255,.55); position:relative; z-index:2; }
+    .subtitle { text-align:center; color:rgba(122,18,72,.76); font-size:14px; min-height:22px; position:relative; z-index:2; margin-bottom:18px; }
+    .sparkle-row { text-align:center; font-size:20px; margin-bottom:18px; position:relative; z-index:2; }
+    .yes-wrap { position:relative; z-index:2; padding:0 4px; margin-top:18px; }
+    .yes-btn { width:100%; height:58px; border:none; border-radius:20px; cursor:pointer; color:white; font-size:19px; font-weight:700;
+      background:linear-gradient(135deg,#ff4b9f 0%,#ff75b8 50%,#ff8cca 100%); box-shadow:0 16px 30px rgba(255,89,164,.28); transition:transform .15s ease; }
+    .yes-btn:active { transform:scale(.985); }
+    .no-btn { position:absolute; left:120px; top:410px; width:148px; height:54px; border:1px solid rgba(255,255,255,.75); border-radius:18px;
+      background:rgba(255,255,255,.72); color:#a11760; font-size:16px; font-weight:700; cursor:pointer; z-index:4; user-select:none;
+      transition:left .08s linear, top .08s linear, transform .08s ease; box-shadow:0 12px 24px rgba(194,45,122,.12); }
+    .footer { position:absolute; left:0; right:0; bottom:0; z-index:2; padding:14px 16px; text-align:center; font-size:12px; color:rgba(122,18,72,.72);
+      background:rgba(255,255,255,.24); border-top:1px solid rgba(255,255,255,.45); backdrop-filter:blur(8px); }
+    .success-card { position:relative; z-index:3; margin-top:18px; background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.7); border-radius:26px;
+      padding:16px; box-shadow:0 18px 40px rgba(194,45,122,.16); backdrop-filter:blur(8px); animation:popIn .45s ease; }
+    @keyframes popIn { from{opacity:0;transform:translateY(14px) scale(.96)} to{opacity:1;transform:translateY(0) scale(1)} }
+    .gallery { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .gallery img { width:100%; height:240px; object-fit:cover; border-radius:18px; border:2px solid rgba(255,255,255,.75); box-shadow:0 12px 26px rgba(194,45,122,.16);
+      animation:photoLove 1.1s ease both; transform-origin:center center; }
+    .gallery img:nth-child(2) { animation-delay:.18s; }
+    @keyframes photoLove { 0%{opacity:0;transform:scale(.86) rotate(-4deg);filter:blur(10px) saturate(1.1)} 55%{opacity:1;transform:scale(1.04) rotate(2deg);filter:blur(0) saturate(1.15)} 100%{opacity:1;transform:scale(1) rotate(0);filter:blur(0) saturate(1.05)} }
+    .success-emoji { font-size:34px; margin-bottom:6px; }
+    .success-title { font-family:'Dancing Script',cursive; color:#b31269; font-size:36px; margin-bottom:4px; }
+    .success-text { color:#8b1851; font-size:16px; font-weight:600; line-height:1.35; margin-top:6px; animation:fadeText .8s ease both; animation-delay:.35s; }
+    @keyframes fadeText { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .wrong-overlay { position:absolute; inset:0; z-index:10; background:rgba(255,49,103,.16); display:none; align-items:center; justify-content:center; text-align:center; padding:24px; animation:wrongFlash .55s ease; }
+    @keyframes wrongFlash { 0%{opacity:0} 30%{opacity:1} 100%{opacity:0} }
+    .wrong-text { font-size:30px; font-weight:800; color:#fff; text-shadow:0 8px 22px rgba(170,0,63,.35); }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" id="bgHearts"></div>
+  <div class="app" id="app">
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+    <div class="header">
+      <div>
+        <div class="header-title">Love Mini App</div>
+        <div class="header-subtitle">Telegram Web App</div>
+      </div>
+      <div class="badge" id="modeBadge">DEMO</div>
+    </div>
+    <div class="content" id="playground">
+      <div class="title">Я буду с тобой<br>навсегда 💖</div>
+      <div class="subtitle" id="statusText">Выбери правильный ответ 💘</div>
+      <div class="sparkle-row">💗 💞 💘 💖 💓 💕</div>
+      <div class="yes-wrap" id="yesWrap">
+        <button class="yes-btn" id="yesBtn">Да 💞</button>
+      </div>
+      <button class="no-btn" id="noBtn">Я не хочу</button>
+      <div class="wrong-overlay" id="wrongOverlay">
+        <div class="wrong-text">НЕПРАВИЛЬНЫЙ ОТВЕТ ❌</div>
+      </div>
+    </div>
+    <div class="footer">Нажимай только на правильную кнопку 💝</div>
+  </div>
+
+  <script>
+    const PHOTO_1 = "photo1.jpg";
+    const PHOTO_2 = "photo2.jpg";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const badge = document.getElementById('modeBadge');
+    const playground = document.getElementById('playground');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const yesWrap = document.getElementById('yesWrap');
+    const statusText = document.getElementById('statusText');
+    const wrongOverlay = document.getElementById('wrongOverlay');
+    const bgHearts = document.getElementById('bgHearts');
+
+    if (tg) { try { tg.ready(); tg.expand(); badge.textContent = 'TG READY'; } catch(e) {} }
+
+    for (let i = 0; i < 22; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = ['💖','💘','💕','💗','💞'][i % 5];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (14 + Math.random() * 24) + 'px';
+      heart.style.animationDuration = (4.8 + Math.random() * 4.2) + 's';
+      heart.style.animationDelay = (-Math.random() * 8) + 's';
+      bgHearts.appendChild(heart);
+    }
+
+    let accepted = false;
+    const buttonWidth = 148, buttonHeight = 54, safeDistance = 175, moveDistance = 125, minTop = 290, bottomPadding = 95;
+
+    function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+    function getButtonPosition() { return { x: parseFloat(noBtn.style.left || noBtn.offsetLeft), y: parseFloat(noBtn.style.top || noBtn.offsetTop) }; }
+    function setButtonPosition(x, y) { noBtn.style.left = x + 'px'; noBtn.style.top = y + 'px'; }
+
+    function teleportButton() {
+      const rect = playground.getBoundingClientRect();
+      let nextX = Math.random() * Math.max(20, rect.width - buttonWidth - 24);
+      let nextY = minTop + Math.random() * Math.max(20, rect.height - buttonHeight - minTop - bottomPadding);
+      nextX = clamp(nextX, 12, rect.width - buttonWidth - 12);
+      nextY = clamp(nextY, minTop, rect.height - buttonHeight - bottomPadding);
+      setButtonPosition(nextX, nextY);
+    }
+
+    function moveButtonAway(pointerX, pointerY, forced) {
+      if (accepted) return;
+      const rect = playground.getBoundingClientRect();
+      const pos = getButtonPosition();
+      const centerX = pos.x + buttonWidth / 2;
+      const centerY = pos.y + buttonHeight / 2;
+      const dx = centerX - pointerX;
+      const dy = centerY - pointerY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (!forced && distance > safeDistance) return;
+
+      if (distance < 18) {
+        teleportButton();
+        statusText.textContent = 'Не-а, эту кнопку не поймать 😌';
+        return;
+      }
+
+      const speedBoost = 1 + Math.max(0, (safeDistance - distance)) / safeDistance;
+      let nextX = pos.x + (dx / Math.max(distance, 1)) * moveDistance * speedBoost;
+      let nextY = pos.y + (dy / Math.max(distance, 1)) * moveDistance * speedBoost;
+      nextX = clamp(nextX, 12, rect.width - buttonWidth - 12);
+      nextY = clamp(nextY, minTop, rect.height - buttonHeight - bottomPadding);
+
+      if (Math.abs(nextX - pos.x) < 10 && Math.abs(nextY - pos.y) < 10) teleportButton();
+      else setButtonPosition(nextX, nextY);
+
+      statusText.textContent = 'Не-а, эту кнопку не поймать 😌';
+    }
+
+    function pointerInsideApp(clientX, clientY) {
+      const rect = playground.getBoundingClientRect();
+      return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (!pointerInsideApp(e.clientX, e.clientY)) return;
+      const rect = playground.getBoundingClientRect();
+      moveButtonAway(e.clientX - rect.left, e.clientY - rect.top, false);
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!pointerInsideApp(e.clientX, e.clientY)) return;
+      const rect = playground.getBoundingClientRect();
+      moveButtonAway(e.clientX - rect.left, e.clientY - rect.top, true);
+    });
+
+    document.addEventListener('touchstart', (e) => {
+      const touch = e.touches && e.touches[0];
+      if (!touch || !pointerInsideApp(touch.clientX, touch.clientY)) return;
+      const rect = playground.getBoundingClientRect();
+      moveButtonAway(touch.clientX - rect.left, touch.clientY - rect.top, true);
+    }, { passive: true });
+
+    noBtn.addEventListener('mouseenter', (e) => {
+      const rect = playground.getBoundingClientRect();
+      moveButtonAway(e.clientX - rect.left, e.clientY - rect.top, true);
+    });
+
+    noBtn.addEventListener('pointerdown', (e) => {
+      const rect = playground.getBoundingClientRect();
+      moveButtonAway(e.clientX - rect.left, e.clientY - rect.top, true);
+    });
+
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      wrongOverlay.style.display = 'flex';
+      statusText.textContent = 'Неправильный ответ ❌';
+      document.getElementById('app').animate([
+        { transform: 'translateX(0px)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' },
+        { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0px)' }
+      ], { duration: 360, iterations: 1 });
+      setTimeout(() => {
+        wrongOverlay.style.display = 'none';
+        teleportButton();
+        statusText.textContent = 'Не-а, эту кнопку не поймать 😌';
+      }, 700);
+    });
+
+    function burstHearts() {
+      for (let i = 0; i < 22; i++) {
+        const heart = document.createElement('div');
+        heart.textContent = ['💖','💘','💕','💗','💞'][i % 5];
+        heart.style.position = 'absolute';
+        heart.style.left = '50%';
+        heart.style.top = '230px';
+        heart.style.transform = 'translate(-50%, -50%)';
+        heart.style.fontSize = (18 + Math.random() * 22) + 'px';
+        heart.style.pointerEvents = 'none';
+        heart.style.zIndex = '9';
+        const dx = (Math.random() - 0.5) * 260;
+        const dy = -40 - Math.random() * 240;
+        const rot = (Math.random() - 0.5) * 90;
+        heart.animate([
+          { transform: 'translate(-50%, -50%) scale(0.5)', opacity: 0 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg) scale(1.15)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(calc(-50% + ${dx * 1.25}px), calc(-50% + ${dy - 90}px)) rotate(${rot * 1.4}deg) scale(0.9)`, opacity: 0 }
+        ], { duration: 1400, easing: 'cubic-bezier(.19,.89,.32,1)', fill: 'forwards' });
+        playground.appendChild(heart);
+        setTimeout(() => heart.remove(), 1500);
+      }
+    }
+
+    yesBtn.addEventListener('click', () => {
+      accepted = true;
+      burstHearts();
+      statusText.textContent = 'Отлично, мы завтра идем на свидание 💖';
+      noBtn.style.display = 'none';
+      yesWrap.innerHTML = `
+        <div class="success-card">
+          <div class="gallery">
+            <img src="${PHOTO_1}" alt="Ваша первая фотография">
+            <img src="${PHOTO_2}" alt="Ваша вторая фотография">
+          </div>
+          <div class="success-emoji">💖💘💞</div>
+          <div class="success-title">Ура!</div>
+          <div class="success-text">Отлично, мы завтра идем на свидание 💖</div>
+        </div>
+      `;
+      if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e) {} }
+      if (tg && typeof tg.sendData === 'function') {
+        try { tg.sendData(JSON.stringify({ answer:'yes', text:'Отлично, мы завтра идем на свидание 💖' })); } catch(e) {}
+      }
+    });
+
+    window.addEventListener('resize', teleportButton);
+    teleportButton();
+  </script>
+</body>
+</html>
